@@ -1,0 +1,20 @@
+{
+  "api_key": "offline-fixture-only",
+  "name": "Windows deployment demo",
+  "project": {
+    "segments": []
+  },
+  "identity_overrides": [],
+  "feature_states": [
+    {
+      "feature": {
+        "id": 41,
+        "name": "installer_retry"
+      },
+      "featurestate_uuid": "d44a19f3-7d5f-4f62-ada2-0088a2c43614",
+      "enabled": true,
+      "feature_state_value": "bounded",
+      "multivariate_feature_state_values": []
+    }
+  ]
+}
