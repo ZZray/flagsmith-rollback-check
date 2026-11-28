@@ -1,0 +1,54 @@
+name: Live Flagsmith verification
+on:
+  push:
+    paths:
+      - .github/workflows/live-flagsmith.yml
+      - integration/live_flagsmith.py
+      - capture_snapshot.py
+      - verify_rollout.py
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  verify:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 12
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install the Flagsmith CLI and Python SDK
+        run: |
+          cli_package=flagsmith_2.0.0_linux_amd64.tar.gz
+          curl -fsSL --retry 2 "https://github.com/Flagsmith/flagsmith-cli/releases/download/v2.0.0/$cli_package" -o "$RUNNER_TEMP/$cli_package"
+          echo "7f7cf6f67682b369dbb33c6f7a11e5edb558397b26852409c46f931236aed179  $RUNNER_TEMP/$cli_package" | sha256sum -c -
+          mkdir -p "$RUNNER_TEMP/flagsmith-cli"
+          tar -xzf "$RUNNER_TEMP/$cli_package" -C "$RUNNER_TEMP/flagsmith-cli" flagsmith
+          echo "$RUNNER_TEMP/flagsmith-cli" >> "$GITHUB_PATH"
+          python3 -m venv "$RUNNER_TEMP/flagsmith-venv"
+          "$RUNNER_TEMP/flagsmith-venv/bin/python" -m pip install flagsmith==6.6.0
+      - name: Start an isolated Flagsmith instance
+        run: |
+          curl -fsSL --retry 2 https://raw.githubusercontent.com/Flagsmith/flagsmith/v2.295.2/docker-compose.yml |
+            sed -e 's/- 8000:8000/- 127.0.0.1:8000:8000/' -e 's/- 8001:8000/- 127.0.0.1:8001:8000/' > "$RUNNER_TEMP/flagsmith-compose.yml"
+          docker compose -f "$RUNNER_TEMP/flagsmith-compose.yml" up -d
+          for attempt in {1..45}; do
+            if curl -fsS http://localhost:8000/health/liveness/ >/dev/null 2>&1; then
+              docker compose -f "$RUNNER_TEMP/flagsmith-compose.yml" images
+              exit 0
+            fi
+            sleep 2
+          done
+          docker compose -f "$RUNNER_TEMP/flagsmith-compose.yml" ps -a
+          exit 1
+      - name: Verify real rollout and rollback
+        run: '"$RUNNER_TEMP/flagsmith-venv/bin/python" integration/live_flagsmith.py'
+      - name: Remove isolated containers
+        if: always()
+        run: |
+          if test -s "$RUNNER_TEMP/flagsmith-compose.yml"; then
+            docker compose -f "$RUNNER_TEMP/flagsmith-compose.yml" down -v
+          fi
