@@ -33,6 +33,12 @@ Run these commands in a separate working directory or choose distinct paths to a
 
 The verifier covers environment-level state. Identity and segment overrides require their own checks. The included fixture does not establish behavior against a live instance.
 
+## Verify against a self-hosted Flagsmith server
+
+The [live integration workflow](.github/workflows/live-flagsmith.yml) starts a disposable, loopback-only Flagsmith server and creates a test flag. The official CLI captures a disabled baseline, enables the flag with a new value, then restores the baseline. The verifier rejects the still-enabled state with exit code 1 and accepts the restored state with exit code 0. The job removes the containers and their test data.
+
+[Successful integration run](https://github.com/ZZray/flagsmith-rollback-check/actions/runs/46182738011). This run used a GitHub-hosted Linux runner with CLI 2.0.0 and Python SDK 6.6.0. The Windows video above covers the synthetic local demo. The integration covers one environment-level flag on the disposable server.
+
 ## Fixed-price rollback verification pilot
 
 CNY 900 for one Flagsmith flag in one authorized non-production environment. Provide the expected baseline, rollout value and rollback state. I'll deliver a rerunnable CI check, a diagnostic report and one round of acceptance fixes. Plan for two business days after agreeing on the CI runner, scope and sample inputs.
