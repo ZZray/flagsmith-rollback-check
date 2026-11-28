@@ -41,7 +41,7 @@ def main():
     })["key"]
     organisation = api("/api/v1/organisations/", {"name": "Integration QA"}, token)["id"]
     project = str(api("/api/v1/projects/", {"name": "Rollback", "organisation": organisation}, token)["id"])
-    api("/api/v1/environments/", {"name": ENVIRONMENT, "project": int(project)}, token)
+    environment_key = api("/api/v1/environments/", {"name": ENVIRONMENT, "project": int(project)}, token)["api_key"]
     key = api(f"/api/v1/organisations/{organisation}/master-api-keys/", {
         "name": "Disposable CI CLI", "is_admin": True,
     }, token)["key"]
@@ -49,8 +49,11 @@ def main():
     common = ["--project", project, "--no-input"]
 
     def cli(*args):
-        subprocess.run(["flagsmith", *args, *common], env=env, check=True,
-                       stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, timeout=30)
+        result = subprocess.run(["flagsmith", *args, *common], env=env,
+                                capture_output=True, text=True, timeout=30)
+        if result.returncode:
+            detail = result.stderr.replace(environment_key, "[environment]").replace(key, "[key]")
+            raise SystemExit(f"Local Flagsmith CLI failed: {detail.strip()}")
 
     def capture(destination):
         subprocess.run([sys.executable, "capture_snapshot.py", ENVIRONMENT, FLAG,
@@ -67,10 +70,10 @@ def main():
                                       for name in ("before", "rollout", "rollback"))
         cli("feature", "create", FLAG, "--value", "legacy")
         capture(before)
-        cli("flag", "update", FLAG, "--enable", "--value", "bounded", "--environment", ENVIRONMENT)
+        cli("flag", "update", FLAG, "--enable", "--value", "bounded", "--environment", environment_key)
         capture(rollout)
         verify(before, rollout, rollout, expected=1)
-        cli("flag", "update", FLAG, "--disable", "--value", "legacy", "--environment", ENVIRONMENT)
+        cli("flag", "update", FLAG, "--disable", "--value", "legacy", "--environment", environment_key)
         capture(rollback)
         verify(before, rollout, rollback, expected=0)
 
