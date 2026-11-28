@@ -66,24 +66,19 @@ def main():
         }
         env[f"FLAGSMITH_API_KEY_127_0_0_1_{port}"] = "demo.local-only"
         env["NO_PROXY"] = "127.0.0.1"
+        env["FLAGSMITH_API_URL"] = f"http://127.0.0.1:{port}"
+        env["FLAGSMITH_CONFIG_PATH"] = str(config)
         paths = []
         for stage in STAGES:
-            response = subprocess.run(
-                [
-                    str(args.cli.resolve()), "environment", "document", stage,
-                    "--api-url", f"http://127.0.0.1:{port}", "--config-path", str(config),
-                    "--no-input", "--jq", "{feature_states: .feature_states}"
-                ],
-                env=env, cwd=temporary, capture_output=True, check=True, timeout=15,
-            )
             path = temporary / f"{stage}.json"
-            minimized = json.loads(response.stdout)
-            # LocalFileHandler requires an environment key; use a synthetic placeholder.
-            minimized["api_key"] = "offline-fixture-only"
-            minimized["name"] = stage
-            minimized["project"] = {"segments": []}
-            minimized["identity_overrides"] = []
-            path.write_text(json.dumps(minimized), encoding="utf-8")
+            subprocess.run(
+                [
+                    executable, str(ROOT / "capture_snapshot.py"), stage,
+                    "installer_retry", str(path), "--project", "101",
+                    "--cli", str(args.cli.resolve()),
+                ],
+                env=env, cwd=temporary, capture_output=True, check=True, timeout=35,
+            )
             paths.append(path)
 
         return subprocess.run(
@@ -99,7 +94,7 @@ if __name__ == "__main__":
     try:
         raise SystemExit(main())
     except subprocess.CalledProcessError as error:
-        print(f"Flagsmith CLI exited with code {error.returncode}.", file=stderr)
+        print(f"Snapshot capture exited with code {error.returncode}.", file=stderr)
         print(error.stderr.decode("utf-8", errors="replace").strip(), file=stderr)
     except (OSError, ValueError, subprocess.TimeoutExpired) as error:
         print(f"Demo setup failed: {error}", file=stderr)

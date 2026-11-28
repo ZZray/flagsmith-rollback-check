@@ -19,10 +19,16 @@ The demo starts an HTTP fixture on loopback. It uses the real CLI and SDK with s
 
 ## Verify your own snapshots
 
-In an authorized test environment, use [`flagsmith environment document`](https://flagsmith.github.io/flagsmith-cli/environment/document/) to capture the same environment before rollout, after rollout, and after rollback. Store snapshots locally with restricted access. Pass the three snapshots, flag name, and expected rollout value to the verifier:
+Use a disposable test environment with a configured Flagsmith CLI connection. Capture the same environment before rollout, after rollout, and after rollback. For example, with project ID 101:
 
 ```powershell
+# Capture each file at its named stage.
+python capture_snapshot.py 'Test' installer_retry baseline.json --project 101
+python capture_snapshot.py 'Test' installer_retry rollout.json --project 101
+python capture_snapshot.py 'Test' installer_retry rollback.json --project 101
 python verify_rollout.py baseline.json rollout.json rollback.json --flag installer_retry --value bounded
 ```
 
-This verifier covers environment-level state. Identity and segment overrides require their own checks. The included fixture does not establish behavior against a live instance.
+Run these commands in a separate working directory or choose distinct paths to avoid colliding with the sample files. Capture keeps only the selected feature and refuses to overwrite an existing snapshot. Store snapshots locally with restricted access because flag values can contain internal information.
+
+The verifier covers environment-level state. Identity and segment overrides require their own checks. The included fixture does not establish behavior against a live instance.
