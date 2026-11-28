@@ -2,6 +2,8 @@
 
 Use a CI exit code to catch a rollback that leaves a feature flag enabled. The Flagsmith CLI reads three environment documents. The Flagsmith Python SDK evaluates `installer_retry` and checks that the rollback restored both the enabled state and the baseline value.
 
+[Watch the 23-second Windows demo](https://github.com/ZZray/flagsmith-rollback-check/releases/tag/v0.1.0) to see both the successful rollback and the failure case.
+
 ## Run the demo on Windows
 
 Install [Flagsmith CLI 2.0.0](https://github.com/Flagsmith/flagsmith-cli/releases/tag/v2.0.0) and Python 3.10 or later. In a virtual environment, install the Python SDK and run:
@@ -37,7 +39,7 @@ The verifier covers environment-level state. Identity and segment overrides requ
 
 The [live integration workflow](.github/workflows/live-flagsmith.yml) starts a disposable, loopback-only Flagsmith server and creates a test flag. The official CLI captures a disabled baseline, enables the flag with a new value, then restores the baseline. The verifier rejects the still-enabled state with exit code 1 and accepts the restored state with exit code 0. The job removes the containers and their test data.
 
-[Successful integration run](https://github.com/ZZray/flagsmith-rollback-check/actions/runs/46182738011). This run used a GitHub-hosted Linux runner with CLI 2.0.0 and Python SDK 6.6.0. The Windows video above covers the synthetic local demo. The integration covers one environment-level flag on the disposable server.
+[Successful integration run](https://github.com/ZZray/flagsmith-rollback-check/actions/runs/46182738011). This run used a GitHub-hosted Linux runner with CLI 2.0.0 and Python SDK 6.6.0. The Windows recording uses the synthetic local demo. The integration covers one environment-level flag on the disposable server.
 
 ## Fixed-price rollback verification pilot
 
