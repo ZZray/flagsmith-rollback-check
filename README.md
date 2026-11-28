@@ -32,3 +32,11 @@ python verify_rollout.py baseline.json rollout.json rollback.json --flag install
 Run these commands in a separate working directory or choose distinct paths to avoid colliding with the sample files. Capture keeps only the selected feature and refuses to overwrite an existing snapshot. Store snapshots locally with restricted access because flag values can contain internal information.
 
 The verifier covers environment-level state. Identity and segment overrides require their own checks. The included fixture does not establish behavior against a live instance.
+
+## Fixed-price rollback verification pilot
+
+CNY 900 for one Flagsmith flag in one authorized non-production environment. Provide the expected baseline, rollout value and rollback state. I'll deliver a rerunnable CI check, a diagnostic report and one round of acceptance fixes. Plan for two business days after agreeing on the CI runner, scope and sample inputs.
+
+The demo uses a synthetic environment to prove that the check can catch a flag left enabled. Identity overrides, segments and direct changes to your Flagsmith environment require separate scope. You can run the check on your side and share only redacted output.
+
+[Ask about a paid pilot](https://tally.so/r/EqW6ko?entry=flagsmith_rollback) with your runner and expected state. Please keep API keys, environment documents and payment details out of the form. We agree the payment method and acceptance criteria before work starts.
