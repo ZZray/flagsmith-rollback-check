@@ -70,10 +70,10 @@ def main():
                                       for name in ("before", "rollout", "rollback"))
         cli("feature", "create", FLAG, "--value", "legacy")
         capture(before)
-        cli("flag", "update", FLAG, "--enable", "--value", "bounded", "--environment", environment_key)
+        cli("flag", "update", FLAG, "--enable", "--value", "bounded", "--environment", environment_key, "--yes")
         capture(rollout)
         verify(before, rollout, rollout, expected=1)
-        cli("flag", "update", FLAG, "--disable", "--value", "legacy", "--environment", environment_key)
+        cli("flag", "update", FLAG, "--disable", "--value", "legacy", "--environment", environment_key, "--yes")
         capture(rollback)
         verify(before, rollout, rollback, expected=0)
 
