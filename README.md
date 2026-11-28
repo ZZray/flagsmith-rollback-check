@@ -46,3 +46,7 @@ CNY 900 for one Flagsmith flag in one authorized non-production environment. Pro
 The demo uses a synthetic environment to prove that the check can catch a flag left enabled. Identity overrides, segments and direct changes to your Flagsmith environment require separate scope. You can run the check on your side and share only redacted output.
 
 [Ask about a paid pilot](https://tally.so/r/EqW6ko?entry=flagsmith_rollback) with your runner and expected state. Please keep API keys, environment documents and payment details out of the form. We agree the payment method and acceptance criteria before work starts.
+
+If you prefer to start on GitHub, [open a public pilot inquiry](https://github.com/ZZray/flagsmith-rollback-check/issues/new?title=Rollback%20verification%20pilot%20inquiry). A short note about your CI runner and whether your test environment is hosted or self-hosted is enough. Keep company details, flag names, logs and credentials out of the public issue.
+
+中文合作可在 [GitHub 公开咨询](https://github.com/ZZray/flagsmith-rollback-check/issues/new?title=Flagsmith%20%E5%9B%9E%E6%BB%9A%E9%AA%8C%E6%94%B6%E8%AF%95%E5%8D%95)。900 元试单覆盖一个测试环境的一条开关，交付可复跑的 CI 检查、问题报告和一次复查。公开留言只需说明 CI 环境类型和想核对的结果，付款、交付和保密事项另行沟通。
