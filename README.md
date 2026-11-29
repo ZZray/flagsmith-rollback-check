@@ -35,6 +35,18 @@ Run these commands in a separate working directory or choose distinct paths to a
 
 The verifier covers environment-level state. Identity and segment overrides require their own checks. The included fixture does not establish behavior against a live instance.
 
+## Export a JUnit report
+
+Run the verifier with `--junit` to let a CI runner collect the result. The report directory must already exist.
+
+```powershell
+python verify_rollout.py baseline.json rollout.json rollback.json --flag installer_retry --value bounded --junit rollout-results.xml
+```
+
+The report records the baseline, rollout and rollback checks when all three snapshots can be read. A mismatch is a JUnit failure and exits 1. An unreadable snapshot is a JUnit error and exits 2. A successful check exits 0. The XML omits snapshot paths and flag values. In CI, configure report collection to run even if the verifier exits nonzero.
+
+QA Sphere links uploaded results to existing test cases through case markers. Map the report to your authorized project before uploading. This example was verified locally with the bundled snapshots. [QA Sphere result-upload documentation](https://qasphere.com/docs/integrations/result-upload/)
+
 ## Verify against a self-hosted Flagsmith server
 
 The [live integration workflow](.github/workflows/live-flagsmith.yml) starts a disposable, loopback-only Flagsmith server and creates a test flag. The official CLI captures a disabled baseline, enables the flag with a new value, then restores the baseline. The verifier rejects the still-enabled state with exit code 1 and accepts the restored state with exit code 0. The job removes the containers and their test data.
